@@ -289,6 +289,11 @@ nav.crumbs { margin: 0 0 1.25rem; background: none; border: 0; font-size: 0.88re
 .points li { margin-bottom: 0.55rem; }
 .points li::marker { color: var(--accent); }
 .points strong { color: var(--heading); }
+.shot { margin: 1.5rem 0; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 12px var(--photo-shadow); }
+.shot figcaption { margin-top: 0.5rem; font-size: 0.88rem; color: var(--muted); }
+.shot-phone { max-width: 17rem; margin-left: auto; margin-right: auto; }
+.shot-phone figcaption { text-align: center; }
 .example-box { margin: 1rem 0; padding: 1.1rem 1.15rem 1rem; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; }
 .example-box h3 { font-size: 1.2rem; margin: 0 0 0.4rem; }
 .example-box p:last-child { margin-bottom: 0; }
