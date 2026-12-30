@@ -71,7 +71,7 @@
           <p>My first assignment was a Workday Orchestration that had bugs. Instead of patching them, I rebuilt it to be simpler and faster, with stronger error handling. Then came my first big project: connecting Workday to the new software BYU's facilities department was adopting. That meant five integrations, each built from scratch.</p>
           <p>The first lesson came from my lead. My first version of the hourly purchase order feed used prompts for the date range, and my lead pointed out that a scheduled feed has no one to answer them. That changed how I built. After that, I set dates with calculated fields so a feed could run with no one watching. On the same feed, I noticed each hourly run re-sent purchase orders it had already sent, so I changed it to send only what changed since the last completed run. The expense and invoice feeds worked the same way.</p>
           <p>Part of the job was catching problems before they shipped. An outside Workday expert suggested a fix for a report that had to leave out contingent workers, and it worked on the two test cases. When I applied it to the real report, the output dropped from about 3,000 rows to about 300. Comparing the filters side by side, I found the fix removed every contingent worker, not just one subtype, which took out valid appointments like visiting faculty. I wrote up the root cause and a narrower fix instead, and the cut of about 90% never reached production.</p>
-          <p>I also built an orchestration from scratch in Workday Orchestrate that ran on its own whenever a candidate was hired, and fixed a bug in it once it was running in production. Then I designed a second one to set up supplier portal accounts automatically, a job the supplier support team had been doing by hand. Along the way I wrote a security troubleshooting guide for the team's shared workspace, and a Python script that handed older Workday cases off to Azure DevOps.</p>
+          <p>I also built an orchestration from scratch in Workday Orchestrate that ran on its own whenever a candidate was hired, and fixed a bug in it once it was running in production. Then I designed and built a second one to set up supplier portal accounts automatically, a job staff had been doing by hand for about 15 minutes per contact. Along the way I wrote a security troubleshooting guide for the team's shared workspace, and a Python script that handed older Workday cases off to Azure DevOps.</p>
         </section>
 
         <section aria-labelledby="workday-s2">
@@ -99,6 +99,14 @@
               <dt>Result</dt>
               <dd>Five integrations built from scratch, including a purchasing card feed that was migrated and validated in production.</dd>
             </dl>
+            <figure class="quote" id="recommendation" style="margin:1.5rem 0 0">
+              <blockquote>
+                <p>I had the opportunity to work with David during the implementation of new physical facilities software at BYU. He supported our Workday integrations and made the experience excellent.</p>
+                <p>David delivered what we needed on time and often anticipated opportunities to improve our data through thoughtful recommendations. He was also responsive and willing to make adjustments as our needs evolved. Throughout the process, he communicated clearly, and when an issue came up, he quickly connected with the right people on his team and followed through with a solution.</p>
+                <p>David was a pleasure to work with, and any team would be lucky to have him.</p>
+              </blockquote>
+              <figcaption>Ashley Shuldberg, Software Implementation Consultant &middot; Dec 2026 &middot; <a href="https://www.linkedin.com/in/davidmedina42/details/recommendations/" target="_blank" rel="noopener">See it on LinkedIn</a></figcaption>
+            </figure>
           </div>
 
           <div class="example-box" id="gl-extract">
@@ -234,30 +242,30 @@
 
           <h3 class="group" id="orchestrations">Workday Orchestrations</h3>
           <div class="example-box" id="supplier-portal">
-            <p class="example-label">Nov 2026</p>
+            <p class="example-label">Built and tested &middot; Nov &ndash; Dec 2026</p>
             <h4>Supplier Portal Account Provisioning</h4>
-            <p class="what">A planned boomerang orchestration, one that reads from Workday and writes back to it, that creates accounts for supplier contacts, emails their sign-in details and reports who hasn't signed in yet.</p>
+            <p class="what">Turning a 15-minute manual task into one that runs itself: an orchestration that creates accounts for new supplier contacts, emails them and reports who hasn't finished signing in.</p>
             <dl class="star">
               <dt>Situation</dt>
-              <dd>The supplier support team created portal accounts by hand, emailed a generic password and fielded reset calls. Tracking lived in a spreadsheet, with no record of when the email went out or whether the contact ever signed in.</dd>
+              <dd>Suppliers at BYU can manage their own information in Workday, but someone had to set up each account by hand first. For every new contact, a staff member created the account, set a password, assigned access, sent an email, followed up and tracked it all in a spreadsheet. We estimated about 15 minutes per contact and around 25 contacts a month. That's roughly 75 hours a year!</dd>
               <dt>Task</dt>
-              <dd>Design and build the orchestration from scratch, starting with requirements the business could sign off on.</dd>
+              <dd>After leadership prioritized the project, it was assigned to me: gather the requirements, then design and build the orchestration from scratch.</dd>
               <dt>Action</dt>
               <dd>
                 <ul class="points">
-                  <li>Turned the requirements meeting into recorded decisions: what triggers an account, how often it runs, and what waits for a later phase.</li>
-                  <li>Designed the flow: an hourly run finds contacts flagged for portal access with no account, creates one, assigns the supplier contact role and emails a temporary password.</li>
-                  <li>Wrote 16 functional and 6 email requirements, including a resume path for a run that creates the account but fails to send the email.</li>
-                  <li>Built security into the design: a least-privilege security group, a forced password change at first sign-in, and no temporary password in any log, message or file.</li>
-                  <li>Specified a daily report of outstanding sign-ons with five statuses, error handling with retries on the next run, acceptance criteria, and 13 open questions, with the 6 that block the build flagged.</li>
+                  <li>Met with six stakeholders who walked me through their process, their tracker and what slowed them down. We agreed on a simple signal: staff add a short note to a contact, and that tells the system the person needs an account.</li>
+                  <li>Turned that conversation into written requirements, then started building in Workday Orchestrate, which I was learning as I went.</li>
+                  <li>Built it to run twice a day. It finds flagged contacts who don't have an account, creates one with a unique, random password and gives them the access they need to sign in.</li>
+                  <li>Had it send a welcome email, try again on the next run if the email fails, and email the team a report of who hasn't finished signing in, and why.</li>
+                  <li>Hit the part that almost stopped it: the accounts were being created, but new suppliers couldn't sign in, because Workday wouldn't let us assign the usual supplier role automatically. I tested different options, dug through documentation and found an approach Workday recommends using a separate security group. I set it up with our security team, and the next test account got in.</li>
                 </ul>
               </dd>
               <dt>Result</dt>
-              <dd>A requirements draft ready for stakeholder review, aimed at lower fraud risk, no manual password emails and fewer reset calls.</dd>
+              <dd>Built and tested in our test environment, and ready to hand off for the next steps toward launch. Thank you to everyone who shared their time and helped shape this!</dd>
               <dt>Lesson</dt>
-              <dd>Design for the partial failure. An account created with no email sent is the case that strands a user.</dd>
+              <dd>There is a solution, just keep digging.</dd>
             </dl>
-            <ul class="stack" aria-label="Built with"><li>Workday Orchestrate</li><li>Account provisioning</li><li>Scheduled reports</li><li>Integration security</li></ul>
+            <ul class="stack" aria-label="Built with"><li>Workday Orchestrate</li><li>Account provisioning</li><li>Scheduled reports</li><li>Security groups</li></ul>
           </div>
 
           <div class="example-box" id="hire-orchestration">
